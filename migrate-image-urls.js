@@ -46,6 +46,20 @@ if (!process.env.MONGODB_URI) usage('MONGODB_URI is not set.');
 const to = origin(targets[0]);
 if (from === to) usage('The old and new addresses are the same.');
 
+// Refuse to save links to an address where the API isn't answering (a typo, or
+// a placeholder left in the command). Undoing to the original address is allowed.
+if (apply && to !== DEFAULT_FROM) {
+  try {
+    // Generous timeout: a sleeping free Render service takes about a minute to wake.
+    const res = await fetch(`${to}/api/health`, { signal: AbortSignal.timeout(90_000) });
+    const body = res.ok ? await res.json() : null;
+    if (body?.status !== 'OK') throw new Error(`answered ${res.status}`);
+  } catch (error) {
+    console.error(`No working API at ${to} (${error.message}). Nothing was changed.`);
+    process.exit(1);
+  }
+}
+
 const OLD = `${from}/api/`;
 const NEW = `${to}/api/`;
 
