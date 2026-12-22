@@ -7,6 +7,7 @@
     "start": "node server.js",
     "seed:pages": "node seed-static-pages.js",
     "migrate:newsletter": "node migrate-newsletter.js",
+    "migrate:image-urls": "node migrate-image-urls.js",
     "test:newsletter": "node test-newsletter.js",
     "create-admin": "node create-admin.js",
     "vercel-build": "echo 'Build complete'"
